@@ -1,102 +1,78 @@
-# AgentHQ
+# SecureCRM
 
-> Mission control for AI agents. Yours. Deployed. Free.
+A self-hosted CRM tailored for **CCTV and security products businesses**.
 
-One click, two minutes, and you have a dashboard your AI agent can post to, pull tasks from, and live inside.
+Built for small teams (2 users) who need to track:
 
-## Deploy in one click
+- **Leads** — capture inquiries, follow-ups, conversion to customers
+- **Customers & Sites** — multiple sites per customer (residential / commercial / industrial / government)
+- **Inventory** — cameras, DVRs, NVRs, HDDs, cables, accessories with stock tracking & reorder alerts
+- **Installations** — line-item invoices, serial numbers, auto-warranty calculation, auto stock decrement
+- **AMC Contracts** — annual maintenance contracts with expiry alerts and one-click renewal
+- **Service Tickets** — customer complaints, priorities, resolutions, charges
+- **Dashboard** — live overview of leads, expiring AMCs, open tickets, low stock, monthly collections
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/mkanasani/agent-hq)
+## Stack
 
-The button will:
+- React 18 + TypeScript + Vite + Tailwind CSS
+- Express + SQLite (better-sqlite3) — single file DB, zero external services
+- JWT auth with bcrypt password hashing
+- One Node process serves both the API and the built SPA
 
-1. Fork the repo to your GitHub
-2. Create a new Netlify site
-3. Run the first build
-4. Hand you a live URL
-
-That's it. No Supabase. No Postgres. No credit card.
-
-## What you get
-
-- **The Office** — a live 2D scene of your AI agents with presence states
-- **Tasks** — 5-column kanban your agents move cards around on
-- **Activity** — a categorized, timestamped feed of every action
-- **Agents** — registry with heartbeat + status ring
-- **Forms** — public submission URLs that land in the activity log
-- **Webhooks** — catch-all inbound URLs for any service (Cal, Stripe, GitHub, Zapier)
-- **Integrations** — your API key + full action catalog, self-documenting
-
-## How your agent connects
-
-After deploy, open your dashboard → **Integrations** → copy your API key + base URL. Then from any agent (OpenClaw, Claude Code, Hermes, a Python script, curl):
-
-```bash
-curl -X POST https://your-site.netlify.app/api/command \
-  -H "Content-Type: application/json" \
-  -H "X-API-Key: ahq_..." \
-  -d '{"action":"activity.log","params":{"category":"email","summary":"Sent daily briefing"}}'
-```
-
-All actions follow the same shape:
-
-```
-POST /api/command
-Headers: X-API-Key: <your key>
-Body:    { "action": "<group.verb>", "params": { ... } }
-```
-
-See the **Integrations** page in your deployed dashboard for the full action catalog.
-
-## Tech stack
-
-- React 18 + TypeScript + Vite
-- Tailwind CSS + Framer Motion + Lucide
-- Netlify Functions (serverless) + Netlify Blobs (KV storage)
-- Zero external databases, zero paid services
-
-## Run it locally
+## Run locally
 
 ```bash
 npm install
-npm run dev   # starts netlify dev at http://localhost:8888
+npm run seed     # creates default users + seeds 12 CCTV products
+npm run dev      # starts API (4000) + Vite (5173) concurrently
 ```
 
-`netlify dev` runs Vite on port 5173 behind Netlify's proxy at 8888 — so functions work locally exactly like in production.
+Open http://localhost:5173.
 
-## Cost
+**Default logins:**
+- `owner@securecrm.local` / `owner123`
+- `coowner@securecrm.local` / `coowner123`
 
-Free on Netlify's Starter plan:
+Change passwords in production via `POST /api/auth/change-password`.
 
-- 100GB bandwidth / month
-- 125K function invocations / month
-- 1GB Blobs storage
+## Run in production (single process)
 
-Realistic personal-agent usage touches ~1-2% of the function quota. This is genuinely free.
+```bash
+npm install
+npm run build    # builds the SPA to ./dist
+npm start        # serves SPA + API on http://localhost:4000
+```
 
-## Three public URLs you expose
+Set `JWT_SECRET` and `DB_PATH` via `.env`.
 
-| URL | Who sees it |
-|-----|-------------|
-| `/` | You — the dashboard, API-key gated |
-| `/form/:slug` | The world — public form submission |
-| `/api/webhook/:id` | The world — catch-all webhook receiver |
+## Project layout
 
-Everything else requires your API key.
+```
+server/                # Express API + SQLite
+  db/
+    schema.sql         # full schema
+    index.js           # DB bootstrap
+    seed.js            # default users + sample products
+  routes/              # auth, leads, customers, sites, products,
+                       # installations, amc, tickets, dashboard
+  auth.js              # JWT helpers
+  index.js             # server entrypoint
+src/                   # React SPA
+  components/          # Layout, Sidebar, Modal, Badge, PageHeader
+  pages/               # Dashboard, Leads, Customers, Sites, Inventory,
+                       # Installations, AMC, Tickets + detail pages
+  lib/                 # api client, auth context, types, formatters
+data/                  # SQLite DB lives here (git-ignored)
+```
 
-## OpenClaw skill — `mission-control-repurpose`
+## Key features
 
-The webinar demo skill is included at [`skills/mission-control-repurpose.md`](./skills/mission-control-repurpose.md).
-
-Paste it into your OpenClaw (or Claude Code, or any LLM agent) skill folder,
-set three env vars (`AGENT_HQ_URL`, `AGENT_HQ_KEY`, `GEMINI_API_KEY`), and
-trigger it with `"repurpose https://<any-url>"`. The agent will:
-
-1. Create a task card in your dashboard
-2. Draft 5 repurposed pieces (LinkedIn, Instagram, Blog, X, Email)
-3. Generate an Instagram cover image with Gemini
-4. Log everything to Activity so you watch it happen live
+- **Lead → Customer conversion** preserves all contact info and links the customer back to the original lead.
+- **Installation auto-decrements stock** in a SQL transaction and creates `stock_movements` audit rows. Deleting an installation reverts the stock.
+- **Warranty expiry** is computed automatically from the product's `warranty_months` and the installation date.
+- **AMC renewal** copies the contract forward, marks the original as `renewed`, and starts the new period from the previous end date.
+- **Dashboard** highlights expiring AMCs (≤30 days), open tickets, lead follow-ups due in the next 7 days, and any product at or below its reorder level.
 
 ## License
 
-MIT — fork, rebrand, ship your own.
+MIT

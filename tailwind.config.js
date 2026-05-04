@@ -9,24 +9,21 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        bg: "#0A0A0F",
-        primary: "#00BFFF",
-        accent: "#FF6B35",
-        success: "#00E676",
-        purple: "#A855F7",
-        amber: "#F59E0B",
-        danger: "#FF4D6D",
+        brand: {
+          50: "#eff8ff",
+          100: "#dbeefe",
+          200: "#bfe1fe",
+          300: "#93cefd",
+          400: "#60b1fa",
+          500: "#3b91f6",
+          600: "#2570eb",
+          700: "#1d59d8",
+          800: "#1f49af",
+          900: "#1f408a",
+        },
       },
       fontFamily: {
-        display: ['"Orbitron"', "sans-serif"],
-        body: ['"Rajdhani"', "sans-serif"],
-        mono: ['"JetBrains Mono"', "monospace"],
-      },
-      boxShadow: {
-        glow: "0 0 24px rgba(0,191,255,0.35)",
-        "glow-accent": "0 0 24px rgba(255,107,53,0.35)",
-        "glow-success": "0 0 24px rgba(0,230,118,0.35)",
-        "inset-glass": "inset 0 1px 0 0 rgba(255,255,255,0.06)",
+        sans: ['"Inter"', "system-ui", "sans-serif"],
       },
     },
   },

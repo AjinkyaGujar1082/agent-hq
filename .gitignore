@@ -2,7 +2,10 @@ node_modules
 dist
 .env
 .env.local
-.netlify
 .DS_Store
 *.log
 *.tsbuildinfo
+data/*.db
+data/*.db-journal
+data/*.db-shm
+data/*.db-wal

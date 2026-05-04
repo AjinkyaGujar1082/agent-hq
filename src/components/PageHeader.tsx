@@ -1,19 +1,21 @@
-import type { ReactNode } from "react";
+import { ReactNode } from "react";
 
-type Props = {
+export default function PageHeader({
+  title,
+  subtitle,
+  actions,
+}: {
   title: string;
   subtitle?: string;
-  right?: ReactNode;
-};
-
-export default function PageHeader({ title, subtitle, right }: Props) {
+  actions?: ReactNode;
+}) {
   return (
-    <div className="flex items-end justify-between mb-8 gap-6">
+    <div className="flex items-center justify-between mb-6">
       <div>
-        <h1 className="page-title">{title}</h1>
-        {subtitle && <p className="text-white/75 mt-3 max-w-2xl font-medium">{subtitle}</p>}
+        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
+        {subtitle && <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p>}
       </div>
-      {right && <div className="shrink-0">{right}</div>}
+      {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>
   );
 }
