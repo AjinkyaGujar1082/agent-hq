@@ -1,80 +1,74 @@
 import { NavLink } from "react-router-dom";
 import {
-  Building2,
-  KanbanSquare,
-  Activity as ActivityIcon,
+  LayoutDashboard,
   Users,
-  Inbox as InboxIcon,
-  Webhook,
-  Code2,
-  Mic,
-  LayoutTemplate,
-  Send,
-  Settings as SettingsIcon,
-  BarChart3,
-  FormInput,
+  UserPlus,
+  MapPin,
+  Package,
+  Wrench,
+  ShieldCheck,
+  Headphones,
+  LogOut,
+  ShieldHalf,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { useAuth } from "../lib/auth";
 
-const NAV = [
-  { to: "/", label: "Office", icon: Building2, end: true },
-  { to: "/tasks", label: "Tasks", icon: KanbanSquare },
-  { to: "/activity", label: "Activity", icon: ActivityIcon },
-  { to: "/agents", label: "Agents", icon: Users },
-  { to: "/voice", label: "Voice", icon: Mic },
-  { to: "/outreach", label: "Outreach", icon: Send },
-  { to: "/inbox", label: "Inbox", icon: InboxIcon },
-  { to: "/analytics", label: "Analytics", icon: BarChart3 },
-  { to: "/forms", label: "Forms", icon: FormInput },
-  { to: "/pages", label: "Pages", icon: LayoutTemplate },
-  { to: "/webhooks", label: "Webhooks", icon: Webhook },
-  { to: "/integrations", label: "Integrations", icon: Code2 },
-  { to: "/settings", label: "Settings", icon: SettingsIcon },
+const items = [
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/leads", label: "Leads", icon: UserPlus },
+  { to: "/customers", label: "Customers", icon: Users },
+  { to: "/sites", label: "Sites", icon: MapPin },
+  { to: "/inventory", label: "Inventory", icon: Package },
+  { to: "/installations", label: "Installations", icon: Wrench },
+  { to: "/amc", label: "AMC Contracts", icon: ShieldCheck },
+  { to: "/tickets", label: "Service Tickets", icon: Headphones },
 ];
 
 export default function Sidebar() {
+  const { user, logout } = useAuth();
   return (
-    <aside className="w-[280px] shrink-0 border-r border-white/[0.06] px-5 py-8 flex flex-col gap-10">
-      <Logo />
-      <nav className="flex flex-col gap-1">
-        {NAV.map(({ to, label, icon: Icon, end }) => (
+    <aside className="w-60 shrink-0 bg-slate-900 text-slate-200 flex flex-col">
+      <div className="px-5 py-5 flex items-center gap-2 border-b border-slate-800">
+        <div className="w-9 h-9 rounded-lg bg-brand-500 flex items-center justify-center">
+          <ShieldHalf className="w-5 h-5 text-white" />
+        </div>
+        <div>
+          <div className="font-bold text-white leading-tight">SecureCRM</div>
+          <div className="text-xs text-slate-400 leading-tight">CCTV & Security</div>
+        </div>
+      </div>
+      <nav className="flex-1 px-3 py-4 space-y-1">
+        {items.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
             to={to}
             end={end}
-            className={({ isActive }) => cn("nav-pill", isActive && "active")}
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition ${
+                isActive
+                  ? "bg-brand-600 text-white"
+                  : "text-slate-300 hover:bg-slate-800 hover:text-white"
+              }`
+            }
           >
-            <Icon size={18} strokeWidth={2} />
-            <span>{label}</span>
+            <Icon className="w-4 h-4" />
+            {label}
           </NavLink>
         ))}
       </nav>
-      <div className="mt-auto">
-        <div className="glass px-4 py-3">
-          <p className="text-xs uppercase tracking-widest text-white/70 mb-1.5 font-display font-bold">Status</p>
-          <div className="flex items-center gap-2">
-            <span className="pulse-dot dot-green" />
-            <span className="text-sm text-white font-semibold">All systems operational</span>
-          </div>
+      <div className="px-3 py-3 border-t border-slate-800">
+        <div className="px-3 pb-2">
+          <div className="text-sm font-medium text-white">{user?.name}</div>
+          <div className="text-xs text-slate-400">{user?.email}</div>
         </div>
+        <button
+          onClick={logout}
+          className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-800 hover:text-white transition"
+        >
+          <LogOut className="w-4 h-4" />
+          Sign out
+        </button>
       </div>
     </aside>
-  );
-}
-
-function Logo() {
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="relative">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/40 to-purple/40 border border-white/10 flex items-center justify-center shadow-glow">
-          <span className="font-display font-bold text-xl">HQ</span>
-        </div>
-        <div className="absolute inset-0 rounded-2xl shadow-glow animate-pulse" />
-      </div>
-      <div className="text-center">
-        <div className="font-display font-black tracking-[0.25em] text-lg">AGENT HQ</div>
-        <div className="text-[10px] tracking-[0.4em] text-white/70 uppercase font-semibold">Mission Control</div>
-      </div>
-    </div>
   );
 }

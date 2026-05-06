@@ -1,64 +1,55 @@
-import { Routes, Route, Navigate } from "react-router-dom";
-import Sidebar from "@/components/Sidebar";
-import Office from "@/pages/Office";
-import Tasks from "@/pages/Tasks";
-import Activity from "@/pages/Activity";
-import Agents from "@/pages/Agents";
-import Forms from "@/pages/Forms";
-import FormSubmissions from "@/pages/FormSubmissions";
-import Webhooks from "@/pages/Webhooks";
-import Integrations from "@/pages/Integrations";
-import Voice from "@/pages/Voice";
-import VoiceInvitationBanner from "@/components/VoiceInvitationBanner";
-import LiveAgentFeed from "@/components/LiveAgentFeed";
-import Pages from "@/pages/Pages";
-import PublicForm from "@/pages/PublicForm";
-import Settings from "@/pages/Settings";
-import Outreach from "@/pages/Outreach";
-import CampaignDetail from "@/pages/CampaignDetail";
-import Inbox from "@/pages/Inbox";
-import Analytics from "@/pages/Analytics";
+import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { AuthProvider, useAuth } from "./lib/auth";
+import Layout from "./components/Layout";
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
+import Leads from "./pages/Leads";
+import Customers from "./pages/Customers";
+import CustomerDetail from "./pages/CustomerDetail";
+import Sites from "./pages/Sites";
+import SiteDetail from "./pages/SiteDetail";
+import Inventory from "./pages/Inventory";
+import Installations from "./pages/Installations";
+import InstallationDetail from "./pages/InstallationDetail";
+import NewInstallation from "./pages/NewInstallation";
+import AMC from "./pages/AMC";
+import Tickets from "./pages/Tickets";
+
+function Protected({ children }: { children: JSX.Element }) {
+  const { user, loading } = useAuth();
+  const loc = useLocation();
+  if (loading) return <div className="h-screen flex items-center justify-center text-slate-500">Loading…</div>;
+  if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname }} />;
+  return children;
+}
 
 export default function App() {
   return (
-    <>
-      <div className="app-bg" />
-      <div className="grid-bg" />
-
+    <AuthProvider>
       <Routes>
-        <Route path="/form/:slug" element={<PublicForm />} />
-        <Route path="/*" element={<Shell />} />
+        <Route path="/login" element={<Login />} />
+        <Route
+          element={
+            <Protected>
+              <Layout />
+            </Protected>
+          }
+        >
+          <Route index element={<Dashboard />} />
+          <Route path="/leads" element={<Leads />} />
+          <Route path="/customers" element={<Customers />} />
+          <Route path="/customers/:id" element={<CustomerDetail />} />
+          <Route path="/sites" element={<Sites />} />
+          <Route path="/sites/:id" element={<SiteDetail />} />
+          <Route path="/inventory" element={<Inventory />} />
+          <Route path="/installations" element={<Installations />} />
+          <Route path="/installations/new" element={<NewInstallation />} />
+          <Route path="/installations/:id" element={<InstallationDetail />} />
+          <Route path="/amc" element={<AMC />} />
+          <Route path="/tickets" element={<Tickets />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-    </>
-  );
-}
-
-function Shell() {
-  return (
-    <div className="flex min-h-screen">
-      <Sidebar />
-      <VoiceInvitationBanner />
-      <LiveAgentFeed />
-      <main className="flex-1 px-10 py-8 max-w-[1600px] mx-auto w-full">
-        <Routes>
-          <Route path="/" element={<Office />} />
-          <Route path="/tasks" element={<Tasks />} />
-          <Route path="/activity" element={<Activity />} />
-          <Route path="/agents" element={<Agents />} />
-          <Route path="/voice" element={<Voice />} />
-          <Route path="/forms" element={<Forms />} />
-          <Route path="/forms/:slug" element={<FormSubmissions />} />
-          <Route path="/pages" element={<Pages />} />
-          <Route path="/outreach" element={<Outreach />} />
-          <Route path="/outreach/:id" element={<CampaignDetail />} />
-          <Route path="/inbox" element={<Inbox />} />
-          <Route path="/analytics" element={<Analytics />} />
-          <Route path="/webhooks" element={<Webhooks />} />
-          <Route path="/integrations" element={<Integrations />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-    </div>
+    </AuthProvider>
   );
 }
